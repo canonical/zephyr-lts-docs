@@ -30,7 +30,7 @@ sphinx-sitemap~=2.9
 sphinx-llm~=0.4
 
 # Vale dependencies
-rst2html
+docutils
 vale~=3.13
 
 # Documentation testing (make doctest / make cram)
