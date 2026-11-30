@@ -122,7 +122,7 @@ lists planned releases and is updated as plans change.
      - Dec 2026
      - 4.5
      - Oct 2027
-     - Jul 2027
+     - Aug 2027
    * - 26.04
      - LTS
      - Sep 2026
