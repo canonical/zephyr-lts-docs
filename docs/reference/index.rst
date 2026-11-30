@@ -17,7 +17,7 @@ The Workshop reference records the SDK channel,
 project paths, actions, and host interfaces:
 
 .. toctree::
-   :maxdepth: 2
+   :titlesonly:
 
    Workshop environment <workshop-environment>
    West Manifest File <west-manifest>
@@ -31,7 +31,7 @@ The release reference describes the identifiers
 that apply to this source and its development tools:
 
 .. toctree::
-   :maxdepth: 2
+   :titlesonly:
 
    Source repositories <repositories>
    Releases <releases>
@@ -43,7 +43,7 @@ This page lists the boards that |product_name| supports and additional testing
 performed by Canonical.
 
 .. toctree::
-   :maxdepth: 2
+   :titlesonly:
 
    Supported Boards <supported-boards>
 
@@ -51,9 +51,9 @@ performed by Canonical.
 Support
 -------
 
-Use the support reference when you report a technical problem:
+Use the support reference when you report a technical or security problem:
 
 .. toctree::
-   :maxdepth: 2
+   :titlesonly:
 
-   Support <support>
+   Support and security <support>
