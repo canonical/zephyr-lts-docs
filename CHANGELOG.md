@@ -1,6 +1,6 @@
 # Zephyr 26.10 documentation changelog
 
-- Set version.env to 26.10.0-rc1
+- Set version.env to 26.10.0
 - Add a Security overview to Explanation, with System overview, Risks, Security of data, and Security support pages.
 - Add how-to guides to harden an application, get security updates, and report a security vulnerability.
 - Rename the Support and security reference page to Support.
