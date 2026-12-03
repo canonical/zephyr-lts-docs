@@ -7,9 +7,10 @@
 How to get security updates
 ===========================
 
-Canonical delivers security fixes for |product_name| as new source updates. Each
-update has a new immutable source tag. Only the latest update of the
-|product_release| release series receives security fixes.
+Canonical delivers security fixes for |product_name| in point releases. Each
+point release has a new immutable source tag. Only the latest point release of
+the |product_release| release line receives security fixes. To learn when
+Canonical publishes point releases, see :ref:`ref_releases_point_releases`.
 
 Prerequisites
 -------------
@@ -24,7 +25,7 @@ Run the commands in this guide from the root of your workspace.
 How you are notified
 --------------------
 
-Canonical announces each update in:
+Canonical announces each point release in:
 
 * The :ref:`release notes <release-notes>`.
 * The `Zephyr LTS release plan and activity
@@ -45,8 +46,8 @@ switch it. You therefore decide when to apply an update.
 Similarly, Workshop SDKs do not update automatically. Workshop updates the SDKs
 only when you run :command:`workshop refresh`.
 
-Check your current update
--------------------------
+Check your current point release
+--------------------------------
 
 Print the source tag that your workspace uses:
 
@@ -55,8 +56,8 @@ Print the source tag that your workspace uses:
 
    $ git -C |manifest_repository| describe --tags --exact-match
 
-Find the latest update
-----------------------
+Find the latest point release
+-----------------------------
 
 Fetch the tags from Canonical's manifest repository:
 
@@ -65,7 +66,7 @@ Fetch the tags from Canonical's manifest repository:
 
    $ git -C |manifest_repository| fetch origin --tags
 
-List the updates in the |product_release| series, newest first:
+List the point releases of the |product_release| release line, newest first:
 
 .. code-block:: console
    :substitutions:
@@ -128,8 +129,8 @@ On a host system installation, upgrade the packages from the PPA:
 Rebuild and deploy your firmware
 --------------------------------
 
-A source update fixes nothing on devices until you rebuild the firmware
-and install it on them:
+A point release fixes nothing on devices until you update, rebuild the
+firmware and install it on them:
 
 #. Rebuild your application with your production configuration.
 #. If you use MCUboot downgrade prevention,

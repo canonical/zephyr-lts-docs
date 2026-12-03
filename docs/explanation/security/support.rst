@@ -18,8 +18,8 @@ Support period
 --------------
 
 Every active release line receives security fixes until its end of life. Within
-a release line, only the latest update receives security fixes. For the support
-level and end of life of each release line, see the :ref:`Releases
+a release line, only the latest point release receives security fixes. For the
+support level and end of life of each release line, see the :ref:`Releases
 <ref_releases_support_periods>` page.
 
 .. only:: lts
@@ -57,18 +57,29 @@ Canonical fixes at least the following vulnerabilities in supported releases:
   whatever its CVSS score.
 
 Canonical fixes lower-severity vulnerabilities on a best-effort basis, usually
-as part of a routine update. All releases are validated on the :ref:`supported
-platform set <ref_supported_boards>`.
+in the next scheduled point release. All releases are validated on the
+:ref:`supported platform set <ref_supported_boards>`.
 
 
 How fixes reach you
 -------------------
 
-Canonical delivers security fixes as new updates of the |product_release|
-release series. Each update has a new immutable source tag. You receive the
-fixes when you move your workspace to the new tag and rebuild your firmware.
+Canonical delivers every security fix in a point release of the
+|product_release| release line. Fixes for High or Critical vulnerabilities, and
+for vulnerabilities in the Known Exploited Vulnerabilities catalog, do not wait
+for the next scheduled point release: Canonical publishes them in a new point
+release as soon as they are ready. For the schedule, see
+:ref:`ref_releases_point_releases`.
 
-Canonical announces each update in:
+Each point release has a new immutable source tag. You receive the fixes when
+you move your workspace to the new tag and rebuild your firmware.
+
+This differs from Ubuntu, where security updates arrive without a new point
+release. Firmware on devices is updated far less often than an Ubuntu system,
+so you need to know exactly which fixes a firmware image contains. The source
+tag that you record with each firmware release conveys this information.
+
+Canonical announces each point release in:
 
 * The :ref:`release notes <release-notes>`.
 * The `Zephyr LTS release plan and activity

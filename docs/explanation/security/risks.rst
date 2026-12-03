@@ -48,7 +48,7 @@ but your application parses its own payloads.
 A missing length or bounds check in application code can let crafted input
 corrupt memory and run the attacker's code.
 The network and Bluetooth stacks parse the most attacker-controlled input,
-so keep your workspace on the latest update to receive their fixes.
+so keep your workspace on the latest point release to receive their fixes.
 
 
 Denial of service
