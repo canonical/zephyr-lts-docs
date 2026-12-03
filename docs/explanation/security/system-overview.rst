@@ -171,9 +171,10 @@ The following diagram shows how source and fixes reach your devices:
        which :command:`west blobs` checks when it fetches them.
    * - B
      - Canonical to you
-     - Each update is an immutable source tag that pins every repository
-       revision. Updates reach you only when you move your workspace to a new
-       tag. :command:`apt` verifies the signature of the PPA packages.
+     - Each point release is an immutable source tag that pins every
+       repository revision. Fixes reach you only when you move your workspace
+       to a new point release. :command:`apt` verifies the signature of the PPA
+       packages.
    * - C
      - You to devices
      - You sign firmware images with your own key,
