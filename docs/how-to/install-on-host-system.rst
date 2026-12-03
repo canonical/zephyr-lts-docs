@@ -87,7 +87,7 @@ Download shallow copies of the pinned repositories:
 
 .. code-block:: console
 
-   $ west update --narrow -o=--depth=1
+   $ west update -o=--depth=1
 
 Install the Python packages that the Zephyr source tree requires:
 
