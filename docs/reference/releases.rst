@@ -61,8 +61,8 @@ Security point releases
    feasible to do so. Security point releases do not change the dates of
    scheduled point releases. See :ref:`exp_security_support`.
 
-For example, take a release line released in October 2026 that needs one
-security point release, in February 2027. Its point releases are:
+For example, take a release line released in April 2026 that needs one
+security point release, in Aug 2026. Its point releases are:
 
 .. list-table::
    :header-rows: 1
@@ -70,19 +70,19 @@ security point release, in February 2027. Its point releases are:
    * - Date
      - Point release
      - Source tag
-   * - October 2026
+   * - April 2026
      - Initial release
      - :samp:`{YY.MM}.0`
-   * - January 2027
+   * - July 2026
      - First scheduled point release, three months after the release
      - :samp:`{YY.MM}.1`
-   * - February 2027
+   * - August 2026
      - Security point release
      - :samp:`{YY.MM}.2`
-   * - July 2027
+   * - October 2026
      - Second scheduled point release, six months after the first
      - :samp:`{YY.MM}.3`
-   * - January 2028
+   * - January 2027
      - Third scheduled point release
      - :samp:`{YY.MM}.4`
 
