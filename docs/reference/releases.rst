@@ -9,7 +9,7 @@ Releases
 
 Canonical uses an Ubuntu-style year and month for Zephyr LTS and interim
 releases. The product name |product_release_samp| identifies this |release_kind|
-release series.
+release line.
 
 Release identifiers
 -------------------

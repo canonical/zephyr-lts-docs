@@ -32,7 +32,7 @@ support level and end of life of each release line, see the :ref:`Releases
    purchase, continues security maintenance.
    If upstream extends its maintenance of the |upstream_release| line, or a
    customer agreement includes a longer commitment, Canonical maintains the
-   |product_release| release series for that longer period.
+   |product_release| release line for that longer period.
 
 .. only:: interim
 
