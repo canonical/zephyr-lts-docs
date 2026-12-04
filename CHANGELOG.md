@@ -5,6 +5,9 @@
 - Fix `workshop init` command in the Get started with Workshop tutorial.
 - Add `make transcripts` dev command.
 - Add toggle to set LTS version or Interim version.
+- Drop `--narrow` from `west update` in the Get started with Workshop tutorial and the How to install on your host system guide, so that the boot banner shows the source tag instead of a commit hash.
+- Show the source tag in the sample boot banner of the Get started with Workshop tutorial.
+- Correct the `west update --narrow` description in the West (CLI) reference, and explain how the flag affects the boot banner.
 
 ## Unreleased
 

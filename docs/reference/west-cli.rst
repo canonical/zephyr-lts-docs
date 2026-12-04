@@ -173,9 +173,49 @@ Update only the ``hal_stm32`` project:
    Rebase a locally checked out branch onto the new ``manifest-rev``. Fails on a
    Git conflict.
 
+.. _ref-west-cli-update-narrow:
+
 -n, --narrow
 
-   Shallowly fetch only the project's manifest revision.
+   Fetch only the project's manifest revision, without Git tags. Without this
+   flag, west passes :option:`!--tags` to :command:`git fetch` and downloads
+   every tag in the project's remote repository.
+
+   :option:`!--narrow` does not make the fetch shallow. Add
+   :option:`!-o=--depth=1` to fetch a single commit for each project:
+
+   .. code-block:: console
+
+      $ west update --narrow -o=--depth=1
+
+   Zephyr names each build with :command:`git describe` in the
+   :file:`zephyr` repository and prints that name in the boot banner. After a
+   narrow update, the :file:`zephyr` repository has no tags, so the boot
+   banner shows an abbreviated commit hash instead of the source tag. To show
+   the source tag, fetch it into the :file:`zephyr` repository from the
+   workspace root:
+
+   .. code-block:: console
+      :substitutions:
+
+      $ git -C zephyr fetch --depth=1 --no-tags \
+      |launchpad_git_base|/zephyr tag |source_tag|
+
+   The next build names itself after the tag:
+
+   .. only:: lts
+
+      .. code-block:: text
+         :substitutions:
+
+         *** Booting Zephyr OS LTS build |source_tag| ***
+
+   .. only:: interim
+
+      .. code-block:: text
+         :substitutions:
+
+         *** Booting Zephyr OS build |source_tag| ***
 
 --group-filter=<filter>
 
