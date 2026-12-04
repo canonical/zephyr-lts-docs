@@ -52,7 +52,7 @@ Scheduled point releases
    Canonical reviews bug reports and proposed changes, and selects what goes
    into each scheduled point release. Unless otherwise noted, and for as long as
    the corresponding upstream release is maintained, scheduled point releases
-   typically fast-forward the Canonical release-line to the upstream's release.
+   typically fast-forward the Canonical release line to the upstream's release.
 
 Security point releases
    A fix for a vulnerability rated High or Critical, or listed in the CISA Known
