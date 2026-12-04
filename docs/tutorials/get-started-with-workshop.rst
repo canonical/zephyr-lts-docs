@@ -137,7 +137,7 @@ Download the repositories from the |product_name| manifest:
 .. code-block:: console
    :substitutions:
 
-   |workshop_project_prompt| west update --narrow -o=--depth=1
+   |workshop_project_prompt| west update -o=--depth=1
 
 The manifest pins each repository to a tested revision. It also directs west to
 the Zephyr RTOS Launchpad project.
@@ -177,10 +177,21 @@ Run the built application:
 
 The console should show output similar to:
 
-.. code-block:: text
+.. only:: lts
 
-   *** Booting Zephyr OS LTS build 2e4ba3e7c182 ***
-   Hello World! qemu_x86/atom
+   .. code-block:: text
+      :substitutions:
+
+      *** Booting Zephyr OS LTS build |source_tag| ***
+      Hello World! qemu_x86/atom
+
+.. only:: interim
+
+   .. code-block:: text
+      :substitutions:
+
+      *** Booting Zephyr OS build |source_tag| ***
+      Hello World! qemu_x86/atom
 
 Press :kbd:`Ctrl+A`, then press :kbd:`X` to stop QEMU.
 

@@ -4,6 +4,9 @@
 - Add a Security overview to Explanation, with System overview, Risks, Security of data, and Security support pages.
 - Add how-to guides to harden an application, get security updates, and report a security vulnerability.
 - Rename the Support and security reference page to Support.
+- Drop `--narrow` from `west update` in the Get started with Workshop tutorial and the How to install on your host system guide, so that the boot banner shows the source tag instead of a commit hash.
+- Show the source tag in the sample boot banner of the Get started with Workshop tutorial.
+- Correct the `west update --narrow` description in the West (CLI) reference, and explain how the flag affects the boot banner.
 
 # Zephyr 26.04 documentation changelog
 
