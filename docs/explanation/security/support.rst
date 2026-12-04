@@ -68,7 +68,7 @@ Canonical delivers every security fix in a point release of the
 |product_release| release line. Fixes for High or Critical vulnerabilities, and
 for vulnerabilities in the Known Exploited Vulnerabilities catalog, do not wait
 for the next scheduled point release: Canonical publishes them in a new point
-release as soon as they are ready. For the schedule, see
+release as soon as it is feasible to do so. For the schedule, see
 :ref:`ref_releases_point_releases`.
 
 Each point release has a new immutable source tag. You receive the fixes when
