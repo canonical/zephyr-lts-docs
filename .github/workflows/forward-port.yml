@@ -17,9 +17,11 @@
 # read/write on this repo, used to reopen the generated PRs so checks run.
 name: Forward-Port from Main
 
+# Triggered on push to main rather than pull_request_target, which GitHub
+# restricts on public repositories by default. The merged PR's labels are
+# looked up from the pushed commit.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [main]
 
 permissions:
@@ -29,7 +31,6 @@ permissions:
 
 jobs:
   branches-from-labels:
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     outputs:
       branches: ${{ steps.labels.outputs.branches }}
@@ -37,8 +38,9 @@ jobs:
       - id: labels
         env:
           GH_TOKEN: ${{ github.token }}
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
+          LABELS=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+            --jq '[(.[0].labels // [])[].name]')
           if jq -e 'index("port-to:all")' <<< "$LABELS" > /dev/null; then
             candidates=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/branches" --jq '.[].name' \
               | jq -R -s -c 'split("\n") | map(select(endswith("-branch")))')
