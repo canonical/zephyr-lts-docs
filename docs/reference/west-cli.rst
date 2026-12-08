@@ -215,7 +215,7 @@ Update only the ``hal_stm32`` project:
       .. code-block:: text
          :substitutions:
 
-         *** Booting Zephyr OS build |source_tag| ***
+         *** Booting Zephyr |source_tag| ***
 
 --group-filter=<filter>
 
