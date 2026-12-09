@@ -1,11 +1,11 @@
-# Opens forward-port PRs from main into release-line branches based on the
+# Opens backport PRs from main into release-line branches based on the
 # labels of a merged PR.
 #
-#   port-to:26.04  -> forward-port main into 26.04-branch
-#   port-to:all    -> forward-port main into every *-branch
+#   port-to:26.04  -> backport main into 26.04-branch
+#   port-to:all    -> backport main into every *-branch
 #
 # Failure case: a `port-to:X` label where `X-branch` does not exist (e.g.
-# `port-to:22.04` with no `22.04-branch`) makes the forward-port job for that
+# `port-to:22.04` with no `22.04-branch`) makes the backport job for that
 # branch fail. Other target branches are unaffected.
 #
 # Only branch names matching <major>.<minor>-branch (e.g. 26.04-branch) are
@@ -15,7 +15,7 @@
 #
 # Requires the PR_PORT_TOKEN secret: a fine-grained PAT with Pull requests
 # read/write on this repo, used to reopen the generated PRs so checks run.
-name: Forward-Port from Main
+name: Backport from Main
 
 # Triggered on push to main rather than pull_request_target, which GitHub
 # restricts on public repositories by default. The merged PR's labels are
@@ -58,7 +58,7 @@ jobs:
           echo "Target branches: $branches"
           echo "branches=$branches" >> "$GITHUB_OUTPUT"
 
-  forward-port:
+  backport:
     needs: branches-from-labels
     if: needs.branches-from-labels.outputs.branches != '[]'
     uses: canonical/sdkcraft-actions/.github/workflows/forward-port.yml@main
@@ -69,14 +69,14 @@ jobs:
   # pull_request workflows. Reopening them with a PAT fires a `reopened` event
   # so the repository's checks run.
   trigger-checks:
-    needs: [branches-from-labels, forward-port]
+    needs: [branches-from-labels, backport]
     if: >
       !cancelled() &&
       needs.branches-from-labels.outputs.branches != '[]'
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Reopen forward-port PRs
+      - name: Reopen backport PRs
         env:
           GH_TOKEN: ${{ secrets.PR_PORT_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -84,7 +84,7 @@ jobs:
         run: |
           jq -r '.[]' <<< "$BRANCHES" | while IFS= read -r branch; do
             pr=$(gh pr list --head main --base "$branch" --json number --jq '.[0].number')
-            [ -n "$pr" ] || { echo "::warning::No open forward-port PR for $branch"; continue; }
+            [ -n "$pr" ] || { echo "::warning::No open backport PR for $branch"; continue; }
             echo "Reopening #$pr ($branch)"
             gh pr close "$pr"
             gh pr reopen "$pr"
