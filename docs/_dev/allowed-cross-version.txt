@@ -23,3 +23,6 @@
 
 # for the bug in 26.04 workshop
 tutorials/workshop-flash-hardware/index.html:<p>USB probe pass-through is a known issue in the 26.04 Workshop.
+
+# support periods table in reference/releases.rst
+reference/releases/index.html:<tr class="row-odd"><td><p>24.04</p></td>
