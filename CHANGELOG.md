@@ -7,6 +7,7 @@
 - Drop `--narrow` from `west update` in the Get started with Workshop tutorial and the How to install on your host system guide, so that the boot banner shows the source tag instead of a commit hash.
 - Show the source tag in the sample boot banner of the Get started with Workshop tutorial.
 - Correct the `west update --narrow` description in the West (CLI) reference, and explain how the flag affects the boot banner.
+- Create the `hooks/` directory before the `setup-project` hook in the Flash hardware from Workshop tutorial. The `touch` command failed because the directory did not exist.
 
 # Zephyr 26.04 documentation changelog
 

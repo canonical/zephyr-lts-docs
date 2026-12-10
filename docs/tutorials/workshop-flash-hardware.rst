@@ -372,7 +372,7 @@ or open a second terminal on the host. Then create the hook:
 .. code-block:: console
    :caption: create the hook on the host
 
-   $ touch .workshop/board-devices/hooks/setup-project
+   $ mkdir -p .workshop/board-devices/hooks
    $ editor .workshop/board-devices/hooks/setup-project
 
 Populate ``setup-project`` with:
