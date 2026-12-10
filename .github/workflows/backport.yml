@@ -96,6 +96,7 @@ jobs:
             pr=$(gh pr list --head main --base "$branch" --json number --jq '.[0].number')
             [ -n "$pr" ] || { echo "::warning::No open backport PR for $branch"; continue; }
             title="[Backport $branch] ${SOURCE_TITLE:-forward-port from main}"
+            title="${title:0:256}"
             echo "Retitling #$pr to: $title"
             gh pr edit "$pr" --title "$title"
             echo "Reopening #$pr ($branch)"
