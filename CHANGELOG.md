@@ -6,6 +6,8 @@
 - Rename the Support and security reference page to Support.
 - Drop `--narrow` from `west update` in the Get started with Workshop tutorial and the How to install on your host system guide, so that the boot banner shows the source tag instead of a commit hash.
 - Show the source tag in the sample boot banner of the Get started with Workshop tutorial.
+- Title automated backport PRs `[Backport <branch>] <original title>`, following the upstream Zephyr convention.
+- Add `AGENTS.md` with build, version-check, and backport guidance.
 - Correct the `west update --narrow` description in the West (CLI) reference, and explain how the flag affects the boot banner.
 
 # Zephyr 26.04 documentation changelog

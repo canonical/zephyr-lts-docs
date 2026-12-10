@@ -13,6 +13,11 @@
 # shell injection, since the reusable workflow interpolates branch names
 # directly into its scripts.
 #
+# Backport PRs are titled "[Backport <branch>] <merged PR title>", for
+# example "[Backport 26.04-branch] docs: add security and support chapters".
+# This follows the upstream Zephyr convention. The reusable workflow hard-codes
+# its own title, so the trigger-checks job renames each PR.
+#
 # Requires the PR_PORT_TOKEN secret: a fine-grained PAT with Pull requests
 # read/write on this repo, used to reopen the generated PRs so checks run.
 name: Backport from Main
@@ -34,13 +39,16 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       branches: ${{ steps.labels.outputs.branches }}
+      title: ${{ steps.labels.outputs.title }}
     steps:
       - id: labels
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          LABELS=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
-            --jq '[(.[0].labels // [])[].name]')
+          PR=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '.[0] // {}')
+          LABELS=$(jq -c '[(.labels // [])[].name]' <<< "$PR")
+          title=$(jq -r '.title // empty' <<< "$PR" | tr -d '\r\n')
+          echo "title=$title" >> "$GITHUB_OUTPUT"
           if jq -e 'index("port-to:all")' <<< "$LABELS" > /dev/null; then
             candidates=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/branches" --jq '.[].name' \
               | jq -R -s -c 'split("\n") | map(select(endswith("-branch")))')
@@ -67,7 +75,8 @@ jobs:
 
   # The reusable workflow opens PRs with GITHUB_TOKEN, which does not trigger
   # pull_request workflows. Reopening them with a PAT fires a `reopened` event
-  # so the repository's checks run.
+  # so the repository's checks run. This job also applies the backport title
+  # convention.
   trigger-checks:
     needs: [branches-from-labels, backport]
     if: >
@@ -81,10 +90,14 @@ jobs:
           GH_TOKEN: ${{ secrets.PR_PORT_TOKEN }}
           GH_REPO: ${{ github.repository }}
           BRANCHES: ${{ needs.branches-from-labels.outputs.branches }}
+          SOURCE_TITLE: ${{ needs.branches-from-labels.outputs.title }}
         run: |
           jq -r '.[]' <<< "$BRANCHES" | while IFS= read -r branch; do
             pr=$(gh pr list --head main --base "$branch" --json number --jq '.[0].number')
             [ -n "$pr" ] || { echo "::warning::No open backport PR for $branch"; continue; }
+            title="[Backport $branch] ${SOURCE_TITLE:-forward-port from main}"
+            echo "Retitling #$pr to: $title"
+            gh pr edit "$pr" --title "$title"
             echo "Reopening #$pr ($branch)"
             gh pr close "$pr"
             gh pr reopen "$pr"
