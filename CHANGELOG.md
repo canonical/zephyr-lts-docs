@@ -9,6 +9,7 @@
 - Title automated backport PRs `[Backport <branch>] <original title>`, following the upstream Zephyr convention.
 - Add `AGENTS.md` with build, version-check, and backport guidance.
 - Correct the `west update --narrow` description in the West (CLI) reference, and explain how the flag affects the boot banner.
+- Match the sample boot banner in the Get started with Workshop tutorial and the West (CLI) reference to the 26.10.1 output, `*** Booting Zephyr 26.10.1 ***`.
 
 # Zephyr 26.04 documentation changelog
 
