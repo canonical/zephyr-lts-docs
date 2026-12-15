@@ -190,7 +190,7 @@ The console should show output similar to:
    .. code-block:: text
       :substitutions:
 
-      *** Booting Zephyr OS build |source_tag| ***
+      *** Booting Zephyr |source_tag| ***
       Hello World! qemu_x86/atom
 
 Press :kbd:`Ctrl+A`, then press :kbd:`X` to stop QEMU.
