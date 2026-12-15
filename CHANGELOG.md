@@ -11,6 +11,7 @@
 - Correct the `west update --narrow` description in the West (CLI) reference, and explain how the flag affects the boot banner.
 - Match the sample boot banner in the Get started with Workshop tutorial and the West (CLI) reference to the 26.10.1 output, `*** Booting Zephyr 26.10.1 ***`.
 - Create the `hooks/` directory before the `setup-project` hook in the Flash hardware from Workshop tutorial. The `touch` command failed because the directory did not exist.
+- Add the `test-docs` skill in `skills/test-docs/`, which tests the Workshop tutorials end to end in a disposable LXD VM.
 
 # Zephyr 26.04 documentation changelog
 
