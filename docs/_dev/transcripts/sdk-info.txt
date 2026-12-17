@@ -13,15 +13,11 @@ CHANNELS
   latest/candidate   ↑
   latest/beta        ↑
   latest/edge        ↑
-  26.10.0/stable     1.0.1    2026-11-10  all    50  52.53MB
-  26.10.0/candidate  ↑
-  26.10.0/beta       ↑
-  26.10.0/edge       ↑
-  26.10/stable       1.0.1    2026-11-11  all    53  52.53MB
-  26.10/candidate    ↑
-  26.10/beta         ↑
-  26.10/edge         ↑
-  1.0.1/stable       1.0.1    2026-11-10  all    52  52.54MB
-  1.0.1/candidate    ↑
-  1.0.1/beta         ↑
-  1.0.1/edge         ↑
+  24.04.0/stable     0.16.9   2026-12-10  all    58  56.90MB
+  24.04.0/candidate  ↑
+  24.04.0/beta       ↑
+  24.04.0/edge       ↑
+  0.16.9/stable      0.16.9   2026-12-09  all    57  61.54MB
+  0.16.9/candidate   ↑
+  0.16.9/beta        ↑
+  0.16.9/edge        ↑

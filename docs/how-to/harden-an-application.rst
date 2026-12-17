@@ -14,6 +14,9 @@ apply the protections in this guide.
 :ref:`Risks <exp_security_risks>` explains the risk
 that each protection addresses.
 
+The first sections of this guide apply the controls that the threat model
+identifies. :ref:`harden_outside_model` covers features that the threat model
+does not cover.
 Some steps depend on your hardware and on the features that your application
 uses. Skip the sections for features that your firmware does not include.
 
@@ -25,7 +28,7 @@ Before starting, ensure you have these requirements satisfied:
 * A launched |workshop_name_samp| Workshop.
   On a host system installation, run the same :command:`west` commands
   directly.
-* An application that builds for a supported board.
+* An application that builds for your board.
 * The documentation for your SoC, for the debug port and DMA steps.
 
 The Workshop ``build`` action runs :command:`west build` in
@@ -84,8 +87,13 @@ hardware stack protection need memory protection hardware on your SoC, such as a
 memory protection unit (MPU), a memory management unit (MMU), or RISC-V Physical
 Memory Protection (PMP). Zephyr's support for your SoC must also enable that
 hardware. In lieu of memory protection hardware, you can still employ
-software-based solutions such as stack canaries and a stack sentinel. There are
+software-based solutions such as stack canaries and a stack sentinel. These are
 software checks and work on every board.
+
+Stack canaries need a random number generator.
+If |product_name| has no entropy driver for your SoC,
+stack canaries get a predictable value.
+On such an SoC, rely on hardware stack protection instead.
 
 Check what your board supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -239,6 +247,20 @@ If you enable MCUboot without setting a signing key, the build signs images
 with a sample key from the MCUboot repository. That key is public, so anyone
 can sign firmware that your devices accept.
 
+.. note::
+
+   MCUboot needs a flash driver for your SoC, and flash partitions for the
+   bootloader and the image slots in your board's devicetree. If your board does
+   not define these partitions, add them in a devicetree overlay before you
+   enable MCUboot.
+
+   If you build with TF-M, as described in `Protect secrets at rest`_,
+   TF-M builds its own MCUboot, so the sysbuild steps in this section
+   do not apply. By default, TF-M signs images with sample keys from
+   the TF-M repository, which are public. Generate two ECDSA P-256 keys
+   as shown below, one for the secure image and one for your application,
+   and set ``CONFIG_TFM_KEY_FILE_S`` and ``CONFIG_TFM_KEY_FILE_NS`` to them.
+
 From the root of your workspace, generate an ECDSA P-256 signing key
 with MCUboot's :command:`imgtool`:
 
@@ -331,29 +353,181 @@ and use your SoC's bus firewall where it has one.
 
 These steps are specific to each SoC. Follow your SoC vendor's documentation.
 
+Protect secrets at rest
+-----------------------
+
+|product_name| stores settings, NVS records, and files in plaintext,
+so anyone who can read the flash can read the secrets in them.
+Do not store keys and credentials as plaintext settings or files.
+
+In |product_name|, the standard way to store secrets encrypted is
+:zephyr-docs:`Trusted Firmware-M (TF-M) <services/tfm/index.html>`.
+On an SoC with Arm TrustZone-M, TF-M runs in the secure processing environment,
+and your application runs as a non-secure image. TF-M provides these services:
+
+* **Protected Storage** encrypts and authenticates each entry
+  with a key derived from the device's hardware unique key.
+  The encrypted data cannot be read on another device.
+* **Internal Trusted Storage** stores the keys of the PSA Crypto API inside the
+  secure processing environment, so key material never reaches your application.
+
+Check whether your board supports TF-M
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A board supports TF-M if it has a non-secure build target, which ends in
+``/ns``. In a Workshop shell, list the targets of your board,
+replacing :samp:`{board}` with the name of your board:
+
+.. code-block:: console
+   :substitutions:
+
+   $ workshop shell |workshop_name|
+   |workshop_project_prompt| cd zephyr
+   |workshop_zephyr_prompt| west boards -n <board> -f '{name}: {qualifiers}'
+
+The command prints the board name, followed by a comma-separated list of
+qualifiers. Each qualifier, added to the board name with a ``/``,
+is one build target. For example, the nRF5340 DK has three build targets:
+
+.. code-block:: console
+   :substitutions:
+
+   |workshop_zephyr_prompt| west boards -n nrf5340dk -f '{name}: {qualifiers}'
+   nrf5340dk: nrf5340/cpuapp,nrf5340/cpuapp/ns,nrf5340/cpunet
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Build target
+     - What it builds
+   * - ``nrf5340dk/nrf5340/cpuapp``
+     - Your application on the application core, without TF-M
+   * - ``nrf5340dk/nrf5340/cpuapp/ns``
+     - TF-M in the secure processing environment,
+       and your application as the non-secure image
+   * - ``nrf5340dk/nrf5340/cpunet``
+     - Your application on the network core
+
+The ``nrf5340/cpuapp/ns`` qualifier ends in ``/ns``,
+so the nRF5340 DK supports TF-M.
+
+The nRF52840 DK has no qualifier that ends in ``/ns``,
+so it does not support TF-M:
+
+.. code-block:: console
+   :substitutions:
+
+   |workshop_zephyr_prompt| west boards -n nrf52840dk -f '{name}: {qualifiers}'
+   nrf52840dk: nrf52840,nrf52811
+
+If your board has no target that ends in ``/ns``,
+follow `Protect secrets without TF-M`_.
+
+Store secrets with TF-M
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Build your application for the non-secure target of your board,
+replacing :samp:`{ns-target}` with the target that ends in ``/ns``,
+such as ``nrf5340dk/nrf5340/cpuapp/ns``:
+
+.. code-block:: console
+   :substitutions:
+
+   $ workshop run |workshop_name| -- build -p always \
+       -b <ns-target> <application> -- -DEXTRA_CONF_FILE=production.conf
+
+Building for the non-secure target enables TF-M, together with its Protected
+Storage, Internal Trusted Storage, and Crypto services.
+Check that :file:`build/zephyr/.config` contains these lines:
+
+.. code-block:: text
+   :caption: build/zephyr/.config
+
+   CONFIG_BUILD_WITH_TFM=y
+   CONFIG_TFM_PARTITION_PROTECTED_STORAGE=y
+
+Store each secret with the PSA Protected Storage API,
+instead of in a setting or a file:
+
+.. code-block:: c
+
+   #include <psa/protected_storage.h>
+
+   psa_storage_uid_t uid = 1;
+   psa_status_t status;
+
+   status = psa_ps_set(uid, sizeof(secret), secret, PSA_STORAGE_FLAG_NONE);
+
+Read the secret back with ``psa_ps_get()``.
+For keys, use persistent keys of the PSA Crypto API instead.
+TF-M keeps them in Internal Trusted Storage,
+and your application uses them only through key handles.
+
+TF-M does not protect secrets from someone who can use an unlocked debug port.
+Lock the debug port as well, as described in
+`Lock the debug port and restrict DMA`_.
+
+TF-M signs its images with its own MCUboot.
+Set your own signing keys, as described in
+`Sign firmware with your own key`_.
+For a complete application, see the upstream
+:upstream-zephyr-branch:`PSA Protected Storage sample
+<samples/tfm_integration/psa_protected_storage>`.
+
+Protect secrets without TF-M
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If your board does not support TF-M, |product_name| has no encrypted
+storage for secrets, and the PSA Crypto API does not store keys persistently.
+
+* If the device must store a secret, encrypt it in your application before you
+  store it, for example with an authenticated encryption algorithm from the
+  PSA Crypto API. Use a key that is unique to the device,
+  where the SoC provides one.
+* Lock the debug port and enable the SoC's readout protection, as described in
+  `Lock the debug port and restrict DMA`_.
+
+Plan for denial of service
+--------------------------
+
+Zephyr cannot prevent floods of network or radio traffic.
+Size buffer pools and connection limits for the load that you expect,
+for example with ``CONFIG_NET_PKT_RX_COUNT``, ``CONFIG_NET_BUF_RX_COUNT``,
+``CONFIG_NET_MAX_CONN``, and ``CONFIG_BT_MAX_CONN``.
+
+You may enable a hardware :zephyr-docs:`watchdog
+<hardware/peripherals/watchdog.html>` so that the device recovers if a flood or
+a fault stalls it.
+
+.. _harden_outside_model:
+
+Harden features outside the threat model
+----------------------------------------
+
+The threat model does not cover the features in this section.
+If your firmware includes them, apply these steps as well.
+See :ref:`exp_security_outside_model`.
+
 Secure device management
-------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 MCUmgr can upload firmware, reset the device, and read files and settings.
 It has no authentication of its own and relies on its transport.
 
-Over Bluetooth LE, require an encrypted and authenticated link:
+Over Bluetooth LE, require an encrypted and authenticated link.
+``CONFIG_MCUMGR_TRANSPORT_BT_AUTHEN`` is enabled by default
+when Bluetooth pairing support is enabled. Keep both enabled:
 
 .. code-block:: text
    :caption: production.conf
 
-   CONFIG_MCUMGR_TRANSPORT_BT_PERM_RW_AUTHEN=y
+   CONFIG_BT_SMP=y
+   CONFIG_MCUMGR_TRANSPORT_BT_AUTHEN=y
 
-Over UDP, enable DTLS:
-
-.. code-block:: text
-   :caption: production.conf
-
-   CONFIG_MCUMGR_TRANSPORT_UDP_DTLS=y
-
-With DTLS enabled, the UDP transport does not start at boot.
-Your application adds the credentials,
-then opens the transport with ``smp_udp_open()``.
+In |product_name|, the UDP transport has no encryption
+or authentication. Do not enable ``CONFIG_MCUMGR_TRANSPORT_UDP``
+in production firmware unless another layer protects the network path.
 
 Anyone with physical access to a UART can use the UART transport.
 Do not include it in production firmware unless the port is physically secured.
@@ -374,7 +548,7 @@ See the upstream :zephyr-docs:`MCUmgr documentation
 <services/device_mgmt/mcumgr.html>`.
 
 Restrict the shell, logging, and coredumps
-------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The shell, log output, and coredumps can expose secrets and kernel state,
 and an open shell gives anyone with console access control of the device.
@@ -396,31 +570,8 @@ and hides typed characters with ``CONFIG_SHELL_START_OBSCURED``.
 
 If your product needs logging, never log keys, credentials, or personal data.
 
-Protect secrets at rest
------------------------
-
-Store keys and credentials through the PSA Crypto and PSA Secure Storage APIs,
-not as plaintext settings or files.
-Enable Zephyr's
-:zephyr-docs:`secure storage <services/storage/secure_storage/index.html>`
-implementation of these APIs:
-
-.. code-block:: text
-   :caption: production.conf
-
-   CONFIG_SECURE_STORAGE=y
-
-Secure storage encrypts and authenticates each entry,
-but its protection depends on the encryption key provider.
-The default provider derives keys from the device ID, which is not secret.
-Implement a key provider backed by a device-unique hardware key
-through ``CONFIG_SECURE_STORAGE_ITS_TRANSFORM_AEAD_KEY_PROVIDER``.
-
-Secure storage does not protect data from code running on the device
-or from an unlocked debug port. Lock the debug port as well.
-
 Require TLS peer verification
------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 For each TLS or DTLS socket, require peer verification
 and set the host name that the certificate must match:
@@ -428,11 +579,11 @@ and set the host name that the certificate must match:
 .. code-block:: c
 
    static const char hostname[] = "updates.example.com";
-   int verify = ZSOCK_TLS_PEER_VERIFY_REQUIRED;
+   int verify = TLS_PEER_VERIFY_REQUIRED;
 
-   zsock_setsockopt(sock, ZSOCK_SOL_TLS, ZSOCK_TLS_PEER_VERIFY,
+   zsock_setsockopt(sock, SOL_TLS, TLS_PEER_VERIFY,
                     &verify, sizeof(verify));
-   zsock_setsockopt(sock, ZSOCK_SOL_TLS, ZSOCK_TLS_HOSTNAME,
+   zsock_setsockopt(sock, SOL_TLS, TLS_HOSTNAME,
                     hostname, sizeof(hostname));
 
 Provision the CA certificates that the device trusts
@@ -443,7 +594,7 @@ See the upstream
 :zephyr-docs:`sockets documentation <connectivity/networking/api/sockets.html>`.
 
 Secure Bluetooth LE
--------------------
+~~~~~~~~~~~~~~~~~~~
 
 Allow only LE Secure Connections pairing,
 and use resolvable private addresses so that observers cannot track the device:
@@ -459,9 +610,10 @@ The hardening tool flags ``CONFIG_BT_FIXED_PASSKEY``
 and ``CONFIG_BT_USE_DEBUG_KEYS``.
 
 Load extensions safely
-----------------------
+~~~~~~~~~~~~~~~~~~~~~~
 
 LLEXT loads and links code at run time and does not verify it.
+In |product_name|, LLEXT is available only on Arm and Xtensa cores.
 If your application uses loadable extensions:
 
 * Load extensions only from storage that an attacker cannot write to.
@@ -472,33 +624,39 @@ If your application uses loadable extensions:
 
 See the upstream :zephyr-docs:`LLEXT documentation <services/llext/index.html>`.
 
-Plan for denial of service
---------------------------
-
-Zephyr cannot prevent floods of network or radio traffic.
-Size buffer pools and connection limits for the load that you expect,
-for example with ``CONFIG_NET_PKT_RX_COUNT``, ``CONFIG_NET_BUF_RX_COUNT``,
-``CONFIG_NET_MAX_CONN``, and ``CONFIG_BT_MAX_CONN``.
-
-Enable a hardware
-:zephyr-docs:`watchdog <hardware/peripherals/watchdog.html>`
-so that the device recovers if a flood or a fault stalls it.
-
 Track vendor binaries
----------------------
+~~~~~~~~~~~~~~~~~~~~~
 
-Some boards, such as the RW612, ESP32-C3, and ESP32-S3, use closed-source vendor
-binaries. In these cases as part of the radio stack. You should ensure that each
-binary blob is checked against the SHA-256 checksum that the pins the blob. Use
-:command:`west blobs` to fetch the blob and check the blob against the SHA-256
-checksum that the module pins. In a Workshop shell, run the command for your
-platform's module:
+Some SoCs need closed-source vendor binaries, for example in their radio stacks.
+The modules that provide them pin each binary by SHA-256 checksum.
+To find the modules that declare binaries, open a Workshop shell
+and list all binaries:
 
 .. code-block:: console
    :substitutions:
 
-   |workshop_project_prompt| west blobs fetch hal_nxp
-   |workshop_project_prompt| west blobs fetch hal_espressif
+   |workshop_project_prompt| west blobs list
+
+Fetch the binaries of the module that your SoC uses,
+replacing :samp:`{module}` with its name:
+
+.. code-block:: console
+   :substitutions:
+
+   |workshop_project_prompt| west blobs fetch <module>
+
+In |product_name|, :command:`west blobs fetch` reports a checksum
+mismatch as an error but still succeeds, and it keeps the file.
+Check the status of every binary:
+
+.. code-block:: console
+   :substitutions:
+
+   |workshop_project_prompt| west blobs list <module> -f '{status} {path}'
+
+Each line must start with ``A``, which means that the binary is present and
+matches its checksum. ``M`` means that the checksum does not match:
+run :command:`west blobs clean` for the module, then fetch its binaries again.
 
 Canonical cannot patch these binaries. Follow the vendor's security advisories
 for your SoC.
@@ -515,15 +673,19 @@ Before you ship firmware, confirm that:
 * If you sign firmware, MCUboot uses your own signing key,
   downgrade prevention is enabled, and the private signing key is stored
   outside the repository, with restricted access.
+  If you build with TF-M, its MCUboot uses your own signing keys too.
 * The debug port is locked on production devices.
-* MCUmgr runs only over authenticated transports,
+* If your board supports TF-M, secrets are stored with PSA Protected Storage.
+  Otherwise, they are encrypted with a key that is unique to the device.
+  No secret is stored in a plaintext setting or file.
+* Buffer pools and connection limits are sized, and a watchdog is enabled.
+* MCUmgr runs only over authenticated Bluetooth LE,
   with unneeded command groups turned off.
 * The shell, logging, and coredumps are turned off or restricted.
-* Secrets are stored in secure storage with a hardware-backed key provider.
 * Every TLS socket requires peer verification and checks the host name.
 * Bluetooth LE allows only Secure Connections and uses privacy.
 * Loadable extensions are verified before they load.
-* Buffer pools and connection limits are sized, and a watchdog is enabled.
+* Every vendor binary shows status ``A`` in :command:`west blobs list`.
 * The firmware is built from the latest |product_release| source tag,
   and the tag is recorded with the release.
 

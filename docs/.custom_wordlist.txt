@@ -68,6 +68,7 @@ crypto
 cryptographically
 dialout
 debugserver
+devicetree
 docstrings?
 doctests?
 dpkg
@@ -96,6 +97,7 @@ landscape
 lang
 lastmod
 latexmk
+lockdown
 lsusb
 [Mm]isconfigur(ation|ing)
 mitigations

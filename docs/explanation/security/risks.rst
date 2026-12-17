@@ -22,8 +22,9 @@ They often enable the shell, logging, and debug features, and leave user mode
 and stack protection off. When a product configuration copies these settings,
 the :ref:`security controls <exp_security_controls>` that depend on your
 configuration never take effect.
-The threat model rates copied insecure defaults among the highest risks
-for |product_name|. For example:
+The threat model relies on you to deploy verified boot, to lock the debug port,
+and to restrict DMA. Without them, the threats that these controls address
+remain open. For example:
 
 * Without user mode, every thread runs in kernel mode, so a memory-safety bug
   in any thread can compromise the whole device.
@@ -42,13 +43,14 @@ as described in :ref:`how_harden_an_application`.
 Input validation
 ----------------
 
-Data from the network, radios, USB, and flash can be controlled by an attacker.
+Data from the network and from flash can be controlled by an attacker,
+and so can data from any radio or USB interface that your firmware enables.
 Zephyr's stacks validate the protocol data that they parse,
 but your application parses its own payloads.
 A missing length or bounds check in application code can let crafted input
 corrupt memory and run the attacker's code.
-The network and Bluetooth stacks parse the most attacker-controlled input,
-so keep your workspace on the latest update to receive their fixes.
+The network stack parses the most attacker-controlled input,
+so keep your workspace on the latest update to receive its fixes.
 
 
 Denial of service
@@ -57,7 +59,8 @@ Denial of service
 Connected devices receive traffic that they did not ask for.
 Fixed-size buffer pools and connection limits keep a flood from exhausting
 memory, but the flood can still fill the pools and block legitimate traffic
-while it lasts. Zephyr cannot prevent volumetric attacks.
+while it lasts. The threat model accepts this as a residual risk:
+Zephyr cannot prevent volumetric attacks.
 Size the pools and limits for your expected load,
 and use a watchdog to recover a stalled device.
 
@@ -66,7 +69,7 @@ Access control
 --------------
 
 MCUmgr and the shell can upload firmware, reset the device,
-and read or write files and settings.
+and read or write files and settings. The threat model does not cover them.
 Neither authenticates clients by itself: MCUmgr relies on its transport,
 and the shell trusts anyone with access to the console.
 If you expose them without authentication,
@@ -78,7 +81,7 @@ unless you enable :ref:`user mode <exp_security_user_mode>`.
 Your application decides how it authenticates users, peers, and devices,
 and how it provisions and protects their credentials.
 Zephyr provides building blocks such as TLS client certificates,
-Bluetooth LE pairing, MCUmgr transport security, and shell login.
+Bluetooth LE pairing, MCUmgr over authenticated Bluetooth LE, and shell login.
 See :ref:`how_harden_an_application`.
 
 
@@ -95,19 +98,21 @@ See :ref:`how_harden_an_application`.
 Handling data incorrectly
 -------------------------
 
-TLS private keys, Bluetooth bonding keys, and Thread network keys
-are valuable targets. If you store them as plaintext settings or files,
-anyone who can dump flash, or who can send MCUmgr settings or file commands,
-can read them. Log messages and coredumps can also expose secrets from memory.
-Stable Bluetooth addresses and hardware identifiers
-let observers track a device and its user.
+Keys and credentials, such as TLS private keys, are valuable targets.
+The threat model counts their disclosure from memory, from flash,
+or through the debug port among its risks.
+If you store them as plaintext settings or files, anyone who can dump flash
+can read them, and so can anyone who can send MCUmgr settings or file commands.
+Log messages and coredumps can also expose secrets from memory.
+If your firmware uses Bluetooth LE, stable Bluetooth addresses
+and hardware identifiers let observers track a device and its user.
 
 
 Tampering
 ---------
 
 Without verified boot, anyone who can write to flash,
-for example through MCUmgr, USB, or a debug probe,
+for example through a debug probe or a firmware update channel such as MCUmgr,
 can install firmware of their choice, and it persists across reboots.
 Without downgrade prevention, an attacker can reinstall an older,
 vulnerable version.

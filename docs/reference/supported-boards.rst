@@ -50,9 +50,9 @@ hardware-in-the-loop.
    :widths: 15, 20, 16, 34
 
    "nRF52840", "``nrf52840dk/nrf52840``", "Cortex-M4F", "Wireless anchor |br| (BLE/Thread/802.15.4)"
-   "STM32H753ZI", "``nucleo_h753zi``", "Cortex-M7", "Industrial/wired anchor |br| (Ethernet, CAN-FD, crypto)"
-   "RW612", "``frdm_rw612``", "Cortex-M33", "NXP tri-radio anchor |br| (Wi-Fi 6/BLE/802.15.4)"
-   "RA8M1", "``ek_ra8m1``", "Cortex-M85", "Renesas partner anchor |br| (Ethernet, CAN-FD)"
+   "STM32H753ZI", "``nucleo_h753zi``", "Cortex-M7", "Industrial/wired anchor |br| (Ethernet, CAN-FD)"
+   "RW612", "``frdm_rw612``", "Cortex-M33", "NXP tri-radio anchor |br| (BLE only in Zephyr |upstream_release|)"
+   "RA8M1", "``ek_ra8m1``", "Cortex-M85", "Renesas partner anchor |br| (GPIO and UART only in Zephyr |upstream_release|)"
    "ESP32-C3", "``esp32c3_devkitm``", "RISC-V", "RISC-V anchor |br| (ISA constraint)"
    "ESP32-S3", "``esp32s3_devkitc``", "Xtensa", "Xtensa anchor |br| (ISA constraint)"
 
@@ -73,10 +73,8 @@ development kit can no longer be procured. Emulation supplements, but never
 replaces, the mandatory HIL validation that defines support.
 
 No emulation path validates Wi-Fi radio behavior. Wi-Fi validation for the
-supported wireless platforms (RW612, ESP32-C3, ESP32-S3) depends entirely on
-HIL. This concentrates a specific longevity risk on the RW612: it is the
-only non-Espressif and only Wi-Fi 6 platform in the set, so its
-discontinuation would remove that coverage with no fallback validation path.
+supported Wi-Fi platforms (ESP32-C3 and ESP32-S3) depends entirely on HIL.
+Zephyr |upstream_release| does not support Wi-Fi or IEEE 802.15.4 on RW612.
 
 Cohort reviews
 ----------------

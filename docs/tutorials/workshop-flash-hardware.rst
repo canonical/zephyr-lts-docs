@@ -52,7 +52,7 @@ the matching row in this table.
      - On-board CMSIS-DAP probe
      - USB probe
    * - STM32 Nucleo-144 H753ZI (:samp:`nucleo_h753zi/stm32h753xx`)
-     - :samp:`stm32cubeprogrammer`
+     - :samp:`openocd`
      - On-board ST-Link probe
      - USB probe
    * - NXP FRDM-RW612 (:samp:`frdm_rw612/rw612`)
@@ -325,7 +325,6 @@ Check the tool for your runner:
 .. code-block:: console
    :substitutions:
 
-   |workshop_project_prompt| command -v esptool.py   # esp32 runner
    |workshop_project_prompt| command -v pyocd        # pyocd runner
    /usr/bin/pyocd
    |workshop_project_prompt| command -v openocd      # openocd runner
@@ -338,7 +337,6 @@ Install Python tools into the virtual environment with :command:`pip`:
 .. code-block:: console
    :substitutions:
 
-   |workshop_project_prompt| pip install esptool     # esp32 runner
    |workshop_project_prompt| pip install pyocd       # pyocd runner
 
 Similarly, install :samp:`openocd` from the Ubuntu archive:
@@ -348,6 +346,9 @@ Similarly, install :samp:`openocd` from the Ubuntu archive:
 
    |workshop_project_prompt| sudo apt update
    |workshop_project_prompt| sudo apt install openocd
+
+The :samp:`esp32` runner needs no extra tool. In Zephyr |upstream_release|, it
+uses the :command:`esptool.py` that ships in the ``hal_espressif`` module.
 
 The :samp:`nrfjprog`, :samp:`jlink`, and :samp:`nrfutil` runners need vendor
 tools. Neither the nRF Command Line Tools, nRF Util, nor the SEGGER J-Link
@@ -381,7 +382,7 @@ Populate ``setup-project`` with:
    :caption: .workshop/board-devices/hooks/setup-project
 
    source /var/lib/workshop/sdk/zephyr/venv/bin/activate
-   pip install esptool pyocd
+   pip install pyocd
 
 List the device SDK after the :samp:`zephyr` SDK in the
 :samp:`sdks` list. Hooks run in list order, and the shared virtual environment
@@ -545,8 +546,8 @@ The default runner of your board flashes the current :samp:`build` directory.
 Most boards need no extra options.
 For example, the ESP32-C3-DevKitM flashes with the default
 :samp:`esp32` runner.
-The runner finds :command:`esptool.py` and the serial device
-automatically.
+The runner uses the :command:`esptool.py` in the ``hal_espressif`` module,
+and esptool finds the serial device automatically.
 
 Some boards support more than one runner. Select a different runner with the
 :option:`!-r` option. For example, the nRF52840 DK defaults to :samp:`nrfjprog`.
@@ -559,21 +560,13 @@ the :samp:`jlink` runner:
    |workshop_zephyr_prompt| west flash -r jlink
 
 The board documentation lists the options each runner accepts.
-For example, on ESP32 boards where the runner does not find
-:command:`esptool.py` or the serial device automatically,
-pass both to the :samp:`esp32` runner:
+For example, on ESP32 boards where esptool does not find
+the serial device automatically, pass it to the :samp:`esp32` runner:
 
 .. code-block:: console
    :substitutions:
 
-   |workshop_zephyr_prompt| west flash -- \
-   --esp-idf-path /project/zephyr \
-   --esp-tool "$(command -v esptool.py)" \
-   --esp-device /dev/ttyUSB0
-
-The :samp:`esp32` runner requires :option:`!--esp-idf-path`
-even if :option:`!--esp-tool` points to esptool directly.
-The runner ignores the path value.
+   |workshop_zephyr_prompt| west flash -- --esp-device /dev/ttyUSB0
 
 When the runner needs no extra options,
 you can also flash from the host with the :samp:`flash` action:
@@ -587,22 +580,27 @@ you can also flash from the host with the :samp:`flash` action:
    -- west flash: using runner esp32
    -- runners.esp32: reset after flashing requested
    -- runners.esp32: Flashing esp32 chip on None (921600bps)
-   esptool v5.4.0
-   Connected to ESP32-C3 on /dev/ttyUSB0:
-   Chip type:          ESP32-C3 (QFN32) (revision v0.3)
-   Features:           Wi-Fi, BT 5 (LE), Single Core, 160MHz, Embedded Flash 4MB (XMC)
-   Crystal frequency:  40MHz
-   MAC:                10:91:a8:40:d7:d0
-
-   Stub flasher running.
-   Changing baud rate to 921600...
+   esptool.py v4.7.0
+   Found 1 serial ports
+   Serial port /dev/ttyUSB0
+   Connecting....
+   Detecting chip type... ESP32-C3
+   Chip is ESP32-C3 (QFN32) (revision v0.3)
+   Features: WiFi, BLE, Embedded Flash 4MB (XMC)
+   Crystal is 40MHz
+   MAC: 10:91:a8:40:d7:d0
+   Uploading stub...
+   Running stub...
+   Stub running...
+   Changing baud rate to 921600
    Changed.
-
    Configuring flash size...
+   Auto-detected Flash size: 4MB
    Flash will be erased from 0x00000000 to 0x00020fff...
-   Wrote 133812 bytes at 0x00000000 in 2.1 seconds (504.0 kbit/s).
+   Wrote 147456 bytes at 0x00000000 in 2.3 seconds (516.6 kbit/s)...
    Hash of data verified.
 
+   Leaving...
    Hard resetting via RTS pin...
 
 Press the reset button on the board if the application does not start.

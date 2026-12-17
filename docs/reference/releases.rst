@@ -75,27 +75,8 @@ from the workspace root:
 Previous Releases
 -----------------
 
-All previous releases publish their source tags in the manifest repository
-|manifest_repository_url_samp|.
-
-.. list-table::
-   :header-rows: 1
-
-   * - Product release
-     - Workshop SDK channel
-     - Source tag
-     - Upstream base
-     - Upstream SDK
-   * - Zephyr 26.04 LTS
-     - ``26.04/stable``
-     - ``26.04.0``
-     - Zephyr 4.4
-     - 1.0.1
-   * - Zephyr 24.04 LTS
-     - ``24.04/stable``
-     - ``24.04.0``
-     - Zephyr 3.7
-     - 0.16.9
+|product_name| is Canonical's inaugural Zephyr LTS release! Future releases will
+list `Release Identifiers`_ here.
 
 .. _ref_releases_support_periods:
 
@@ -117,18 +98,6 @@ lists planned releases and is updated as plans change.
      - Zephyr version
      - Upstream end of life
      - Canonical end of life
-   * - 26.10
-     - Interim
-     - Dec 2026
-     - 4.5
-     - Oct 2027
-     - Aug 2027
-   * - 26.04
-     - LTS
-     - Sep 2026
-     - 4.4
-     - Apr 2027
-     - Apr 2037
    * - 24.04
      - LTS
      - Sep 2026

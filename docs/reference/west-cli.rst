@@ -520,7 +520,7 @@ Build, flash, and debug commands
 
 The following commands are Zephyr :zephyr-docs:`extension commands
 <develop/west/zephyr-cmds.html>`. They are defined in the Zephyr repository's
-:upstream-zephyr:`scripts/west_commands <zephyr/tree/main/scripts/west_commands>`
+:upstream-zephyr-branch:`scripts/west_commands <scripts/west_commands>`
 directory.
 
 west boards
@@ -536,11 +536,11 @@ List the boards supported by Zephyr |zephyr-lts|.
 
 **Examples**
 
-List architectures and board names:
+List board names and their qualifiers:
 
 .. code-block:: console
 
-   $ west boards -f "{arch}:{name}"
+   $ west boards -f "{name}: {qualifiers}"
 
 **Flags**
 
@@ -769,8 +769,9 @@ Create a signed version of a built application binary.
 **Description**
 
 Runs a signing tool over the build output, producing signed binaries for use
-with a bootloader such as MCUboot. Only MCUBoot's imgtool is supported in Zephyr
-|zephyr-lts|; arguments after ``--`` are passed to it verbatim.
+with a bootloader such as MCUboot. Zephyr |zephyr-lts| supports MCUboot's
+imgtool and the ``rimage`` tool of Sound Open Firmware; arguments after ``--``
+are passed to the tool verbatim.
 
 **Examples**
 
